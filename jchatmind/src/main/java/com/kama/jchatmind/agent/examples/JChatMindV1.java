@@ -71,7 +71,7 @@ public class JChatMindV1 {
                 .maxMessages(maxMessages != null ? maxMessages : DEFAULT_MAX_MESSAGES)
                 .build();
         
-        // 添加系统提示词
+        // 添加系统提示词  SystemMessage
         if (StringUtils.hasLength(systemPrompt)) {
             this.chatMemory.add(this.sessionId, new SystemMessage(systemPrompt));
         }
@@ -99,8 +99,11 @@ public class JChatMindV1 {
                     .messages(chatMemory.get(sessionId))
                     .build();
             
-            // 调用 LLM
-            ChatResponse response = chatClient.prompt(prompt).call().chatResponse();
+            // ChatResponse输出的时候，调用 LLM
+            ChatResponse response = chatClient
+                            .prompt(prompt)
+                            .call()
+                            .chatResponse();
             
             Assert.notNull(response, "ChatResponse 不能为空");
             

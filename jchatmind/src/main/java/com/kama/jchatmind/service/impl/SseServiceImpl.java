@@ -47,7 +47,7 @@ public class SseServiceImpl implements SseService {
 
         if (emitter != null) {
             try {
-                // 将消息转换为字符串
+                // 将消息转换为JSON字符串
                 String sseMessageStr = objectMapper.writeValueAsString(message);
                 emitter.send(SseEmitter.event()
                         .name("message")

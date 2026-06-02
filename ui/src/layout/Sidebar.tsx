@@ -7,9 +7,9 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ children }) => {
   return (
     <div
-      className="h-full bg-slate-50"
+      className="h-full bg-white"
       style={{
-        width: "320px",
+        width: "340px",
       }}
     >
       {children}

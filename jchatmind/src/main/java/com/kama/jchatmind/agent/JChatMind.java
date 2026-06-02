@@ -30,6 +30,7 @@ import java.util.stream.IntStream;
 
 @Slf4j
 public class JChatMind {
+    private static final int SSE_STREAM_CHUNK_SIZE = 24;
     // 智能体 ID
     private String agentId;
 
@@ -159,7 +160,7 @@ public class JChatMind {
         log.info("\n\n========== Tool Calling ==========\n{}\n=================================\n", logMessage);
     }
 
-    // 持久化 Message, 返回 chatMessageId
+    // 持久化 Message（保存到数据库）, 返回 chatMessageId
     // 需要 Agent 持久化的 Message 子类有以下两类
     // AssistantMessage
     // ToolResponseMessage
@@ -169,7 +170,8 @@ public class JChatMind {
     private void saveMessage(Message message) {
         ChatMessageDTO.ChatMessageDTOBuilder builder = ChatMessageDTO.builder();
         if (message instanceof AssistantMessage assistantMessage) {
-            ChatMessageDTO chatMessageDTO = builder.role(ChatMessageDTO.RoleType.ASSISTANT)
+            ChatMessageDTO chatMessageDTO = builder
+                    .role(ChatMessageDTO.RoleType.ASSISTANT)
                     .content(assistantMessage.getText())
                     .sessionId(this.chatSessionId)
                     .metadata(ChatMessageDTO.MetaData.builder()
@@ -182,7 +184,8 @@ public class JChatMind {
         } else if (message instanceof ToolResponseMessage toolResponseMessage) {
             // 持久化 ToolResponseMessage
             for (ToolResponseMessage.ToolResponse toolResponse : toolResponseMessage.getResponses()) {
-                ChatMessageDTO chatMessageDTO = builder.role(ChatMessageDTO.RoleType.TOOL)
+                ChatMessageDTO chatMessageDTO = builder
+                        .role(ChatMessageDTO.RoleType.TOOL)
                         .content(toolResponse.responseData())
                         .sessionId(this.chatSessionId)
                         .metadata(ChatMessageDTO.MetaData.builder()
@@ -202,10 +205,17 @@ public class JChatMind {
     private void refreshPendingMessages() {
         for (ChatMessageDTO message : pendingChatMessages) {
             ChatMessageVO vo = chatMessageConverter.toVO(message);
+
+            if (vo.getRole() == ChatMessageDTO.RoleType.ASSISTANT) {
+                streamAssistantMessage(vo);
+                continue;
+            }
+
             SseMessage sseMessage = SseMessage.builder()
                     .type(SseMessage.Type.AI_GENERATED_CONTENT)
                     .payload(SseMessage.Payload.builder()
                             .message(vo)
+                            .done(false)
                             .build())
                     .metadata(SseMessage.Metadata.builder()
                             .chatMessageId(message.getId())
@@ -214,6 +224,49 @@ public class JChatMind {
             sseService.send(this.chatSessionId, sseMessage);
         }
         pendingChatMessages.clear();
+    }
+
+    private void streamAssistantMessage(ChatMessageVO source) {
+        String content = source.getContent();
+        if (content == null || content.isEmpty()) {
+            SseMessage emptyMessage = SseMessage.builder()
+                    .type(SseMessage.Type.AI_GENERATED_CONTENT)
+                    .payload(SseMessage.Payload.builder()
+                            .message(source)
+                            .done(false)
+                            .build())
+                    .metadata(SseMessage.Metadata.builder()
+                            .chatMessageId(source.getId())
+                            .build())
+                    .build();
+            sseService.send(this.chatSessionId, emptyMessage);
+            return;
+        }
+
+        for (int start = 0; start < content.length(); start += SSE_STREAM_CHUNK_SIZE) {
+            int end = Math.min(start + SSE_STREAM_CHUNK_SIZE, content.length());
+            String part = content.substring(start, end);
+
+            ChatMessageVO chunk = ChatMessageVO.builder()
+                    .id(source.getId())
+                    .sessionId(source.getSessionId())
+                    .role(source.getRole())
+                    .content(part)
+                    .metadata(source.getMetadata())
+                    .build();
+
+            SseMessage sseMessage = SseMessage.builder()
+                    .type(SseMessage.Type.AI_GENERATED_CONTENT)
+                    .payload(SseMessage.Payload.builder()
+                            .message(chunk)
+                            .done(end >= content.length())
+                            .build())
+                    .metadata(SseMessage.Metadata.builder()
+                            .chatMessageId(source.getId())
+                            .build())
+                    .build();
+            sseService.send(this.chatSessionId, sseMessage);
+        }
     }
 
     // thinkPrompt 应该放到 system 中还是
@@ -329,6 +382,12 @@ public class JChatMind {
                 }
             }
             agentState = AgentState.FINISHED;
+
+            SseMessage doneMessage = SseMessage.builder()
+                    .type(SseMessage.Type.AI_DONE)
+                    .payload(SseMessage.Payload.builder().done(true).build())
+                    .build();
+            sseService.send(this.chatSessionId, doneMessage);
         } catch (Exception e) {
             agentState = AgentState.ERROR;
             log.error("Error running agent", e);

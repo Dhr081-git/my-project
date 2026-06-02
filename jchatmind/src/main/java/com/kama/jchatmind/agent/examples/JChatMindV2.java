@@ -110,20 +110,20 @@ public class JChatMindV2 extends JChatMindV1 {
                 .messages(chatMemory.get(sessionId))
                 .build();
         
-        // 调用 LLM，传入工具回调
+        // 调用 LLM，传入工具回调  得到AI的回复
         this.lastChatResponse = chatClient
                 .prompt(prompt)
                 .system(thinkPrompt)
                 .toolCallbacks(availableTools != null ? availableTools.toArray(new ToolCallback[0]) : new ToolCallback[0])
                 .call()
-                .chatClientResponse()
-                .chatResponse();
+                .chatClientResponse()//拿到回复对象
+                .chatResponse(); //从回复对象中取出chatRespose（ai回复的信息）
         
         Assert.notNull(lastChatResponse, "Last chat response cannot be null");
         
         AssistantMessage output = this.lastChatResponse
-                .getResult()
-                .getOutput();
+                .getResult()//.getResult() 就是取第一个结果（ChatResult 对象）。
+                .getOutput();//ChatResult 里包含 AI 输出的消息，.getOutput() 就是取这条消息。
         
         List<AssistantMessage.ToolCall> toolCalls = output.getToolCalls();
         

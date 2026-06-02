@@ -4,13 +4,17 @@ spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/jchatmind
     username: postgres
-    password: 123456
+    password: ${DB_PASSWORD:change-me}
     driver-class-name: org.postgresql.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
   mail:
     host: smtp.qq.com
     port: 587
-    username: your-email
-    password: your-password # 邮箱授权码
+    username: ${MAIL_USERNAME:your-email@example.com}
+    password: ${MAIL_PASSWORD:change-me}
     default-encoding: UTF-8
     properties:
       mail:
@@ -21,13 +25,13 @@ spring:
             required: true
   ai:
     deepseek:
-      api-key: your-api-key
+      api-key: ${DEEPSEEK_API_KEY:your-deepseek-api-key}
       base-url: https://api.deepseek.com
       chat:
         options:
-          model: deepseek-chat
+          model: deepseek-v4-pro
     zhipuai:
-      api-key: your-api-key
+      api-key: ${ZHIPU_API_KEY:your-zhipu-api-key}
       base-url: https://open.bigmodel.cn/api/paas
       chat:
         options:
@@ -40,3 +44,35 @@ mybatis:
 document:
   storage:
     base-path: ./data/documents
+
+ollama:
+  embedding:
+    model: bge-m3  # 改成你已安装的模型
+    base-url: http://localhost:11434
+
+meeting:
+  storage:
+    base-path: ./data/meetings
+  asr:
+    enabled: true
+    provider: tencent # http | tencent
+    endpoint: ""
+    timeout-millis: 15000
+    transcript-json-path: data.transcript
+    max-retries: 2
+    initial-backoff-millis: 1000
+    max-backoff-millis: 8000
+    backoff-multiplier: 2.0
+    headers: {}
+    # 腾讯云 ASR（provider=tencent 时生效）
+    tencent-secret-id: ${TENCENT_SECRET_ID:your-tencent-secret-id}
+    tencent-secret-key: ${TENCENT_SECRET_KEY:your-tencent-secret-key}
+    tencent-region: ap-guangzhou
+    tencent-engine-model-type: 16k_zh
+    tencent-source-type: 1 # 0=URL, 1=本地文件base64(<=5MB)
+    tencent-channel-num: 1
+    tencent-res-text-format: 0
+    # source-type=0 时必填，source-type=1 可留空
+    tencent-audio-base-url: ""
+    tencent-poll-interval-millis: 2000
+    tencent-poll-timeout-millis: 300000

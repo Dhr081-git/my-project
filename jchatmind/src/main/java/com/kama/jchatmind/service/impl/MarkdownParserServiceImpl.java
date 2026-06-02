@@ -51,7 +51,7 @@ public class MarkdownParserServiceImpl implements MarkdownParserService {
     }
 
     /**
-     * 提取标题和内容
+     * extractSections（提取标题和内容）
      * 只遍历文档的直接子节点，遇到任何标题就停止收集当前标题的内容
      */
     private void extractSections(Document document, List<MarkdownSection> sections) {

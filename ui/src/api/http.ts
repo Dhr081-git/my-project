@@ -12,8 +12,10 @@ export interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | null | undefined>;
 }
 
-// API 基础路径（可以根据环境变量配置）
-export const BASE_URL = "http://localhost:8080/api";
+const envBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
+
+// 默认使用同源 /api，开发环境由 Vite 代理转发到后端，避免跨域和端口不一致导致 Failed to fetch
+export const BASE_URL = envBaseUrl?.trim() ? envBaseUrl.trim() : "/api";
 
 /**
  * 构建完整的 URL（包含查询参数）

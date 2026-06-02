@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kama.jchatmind.mapper.EmailRecordMapper">
+
+    <resultMap id="BaseResultMap" type="com.kama.jchatmind.model.entity.EmailRecord">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="meetingTaskId" column="meeting_task_id" jdbcType="VARCHAR"/>
+        <result property="recipients" column="recipients" jdbcType="VARCHAR"/>
+        <result property="cc" column="cc" jdbcType="VARCHAR"/>
+        <result property="subject" column="subject" jdbcType="VARCHAR"/>
+        <result property="contentSnapshot" column="content_snapshot" jdbcType="VARCHAR"/>
+        <result property="sendStatus" column="send_status" jdbcType="VARCHAR"/>
+        <result property="errorMessage" column="error_message" jdbcType="VARCHAR"/>
+        <result property="sentAt" column="sent_at" jdbcType="TIMESTAMP"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.kama.jchatmind.model.entity.EmailRecord">
+        INSERT INTO email_record
+        (
+            id,
+            meeting_task_id,
+            recipients,
+            cc,
+            subject,
+            content_snapshot,
+            send_status,
+            error_message,
+            sent_at,
+            created_at,
+            updated_at
+        )
+        VALUES
+            (
+                CAST(#{id} AS uuid),
+                CAST(#{meetingTaskId} AS uuid),
+                #{recipients},
+                #{cc},
+                #{subject},
+                #{contentSnapshot},
+                #{sendStatus},
+                #{errorMessage},
+                #{sentAt},
+                #{createdAt},
+                #{updatedAt}
+            )
+    </insert>
+
+    <update id="updateById" parameterType="com.kama.jchatmind.model.entity.EmailRecord">
+        UPDATE email_record
+        <set>
+            <if test="recipients != null">
+                recipients = #{recipients},
+            </if>
+            <if test="cc != null">
+                cc = #{cc},
+            </if>
+            <if test="subject != null">
+                subject = #{subject},
+            </if>
+            <if test="contentSnapshot != null">
+                content_snapshot = #{contentSnapshot},
+            </if>
+            <if test="sendStatus != null">
+                send_status = #{sendStatus},
+            </if>
+            <if test="errorMessage != null">
+                error_message = #{errorMessage},
+            </if>
+            sent_at = #{sentAt},
+            updated_at = NOW()
+        </set>
+        WHERE id = CAST(#{id} AS uuid)
+    </update>
+    <select id="selectRecentByMeetingTaskId" resultMap="BaseResultMap">
+        SELECT
+            id,
+            meeting_task_id,
+            recipients,
+            cc,
+            subject,
+            content_snapshot,
+            send_status,
+            error_message,
+            sent_at,
+            created_at,
+            updated_at
+        FROM email_record
+        WHERE meeting_task_id = CAST(#{meetingTaskId} AS uuid)
+        ORDER BY created_at DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

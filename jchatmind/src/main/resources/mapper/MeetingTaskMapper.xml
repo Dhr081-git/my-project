@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kama.jchatmind.mapper.MeetingTaskMapper">
+
+    <resultMap id="BaseResultMap" type="com.kama.jchatmind.model.entity.MeetingTask">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="title" column="title" jdbcType="VARCHAR"/>
+        <result property="audioFilePath" column="audio_file_path" jdbcType="VARCHAR"/>
+        <result property="audioFormat" column="audio_format" jdbcType="VARCHAR"/>
+        <result property="audioSize" column="audio_size" jdbcType="BIGINT"/>
+        <result property="status" column="status" jdbcType="VARCHAR"/>
+        <result property="transcriptText" column="transcript_text" jdbcType="VARCHAR"/>
+        <result property="generatedSummary" column="generated_summary" jdbcType="VARCHAR"/>
+        <result property="editedSummary" column="edited_summary" jdbcType="VARCHAR"/>
+        <result property="failReason" column="fail_reason" jdbcType="VARCHAR"/>
+        <result property="createdAt" column="created_at" jdbcType="TIMESTAMP"/>
+        <result property="updatedAt" column="updated_at" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.kama.jchatmind.model.entity.MeetingTask">
+        INSERT INTO meeting_task
+        (
+            id,
+            title,
+            audio_file_path,
+            audio_format,
+            audio_size,
+            status,
+            transcript_text,
+            generated_summary,
+            edited_summary,
+            fail_reason,
+            created_at,
+            updated_at
+        )
+        VALUES
+            (
+                CAST(#{id} AS uuid),
+                #{title},
+                #{audioFilePath},
+                #{audioFormat},
+                #{audioSize},
+                #{status},
+                #{transcriptText},
+                #{generatedSummary},
+                #{editedSummary},
+                #{failReason},
+                #{createdAt},
+                #{updatedAt}
+            )
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT
+            id,
+            title,
+            audio_file_path,
+            audio_format,
+            audio_size,
+            status,
+            transcript_text,
+            generated_summary,
+            edited_summary,
+            fail_reason,
+            created_at,
+            updated_at
+        FROM meeting_task
+        WHERE id = CAST(#{id} AS uuid)
+    </select>
+
+    <select id="selectPage" resultMap="BaseResultMap">
+        SELECT
+            id,
+            title,
+            audio_file_path,
+            audio_format,
+            audio_size,
+            status,
+            transcript_text,
+            generated_summary,
+            edited_summary,
+            fail_reason,
+            created_at,
+            updated_at
+        FROM meeting_task
+        WHERE 1 = 1
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND title ILIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        ORDER BY updated_at DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(1)
+        FROM meeting_task
+        WHERE 1 = 1
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND title ILIKE CONCAT('%', #{keyword}, '%')
+        </if>
+    </select>
+
+    <update id="updateById" parameterType="com.kama.jchatmind.model.entity.MeetingTask">
+        UPDATE meeting_task
+        <set>
+            <if test="title != null">
+                title = #{title},
+            </if>
+            <if test="audioFilePath != null">
+                audio_file_path = #{audioFilePath},
+            </if>
+            <if test="audioFormat != null">
+                audio_format = #{audioFormat},
+            </if>
+            <if test="audioSize != null">
+                audio_size = #{audioSize},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="transcriptText != null">
+                transcript_text = #{transcriptText},
+            </if>
+            <if test="generatedSummary != null">
+                generated_summary = #{generatedSummary},
+            </if>
+            <if test="editedSummary != null">
+                edited_summary = #{editedSummary},
+            </if>
+            <if test="failReason != null">
+                fail_reason = #{failReason},
+            </if>
+            updated_at = NOW()
+        </set>
+        WHERE id = CAST(#{id} AS uuid)
+    </update>
+    <update id="updateSummaryById" parameterType="com.kama.jchatmind.model.entity.MeetingTask">
+        UPDATE meeting_task
+        SET title = #{title},
+            edited_summary = #{editedSummary},
+            status = #{status},
+            fail_reason = #{failReason},
+            updated_at = NOW()
+        WHERE id = CAST(#{id} AS uuid)
+    </update>
+
+    <update id="compareAndSetStatus">
+        UPDATE meeting_task
+        SET status = #{targetStatus},
+            fail_reason = #{failReason},
+            updated_at = NOW()
+        WHERE id = CAST(#{id} AS uuid)
+          AND status = #{expectedStatus}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM meeting_task
+        WHERE id = CAST(#{id} AS uuid)
+    </delete>
+</mapper>

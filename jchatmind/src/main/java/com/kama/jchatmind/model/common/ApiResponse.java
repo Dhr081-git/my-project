@@ -1,6 +1,5 @@
 package com.kama.jchatmind.model.common;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
 
@@ -29,6 +28,10 @@ public class ApiResponse<T> {
         return new ApiResponse<>(ApiCode.SUCCESS.code, message, data);
     }
 
+    public static <T> ApiResponse<T> error(int code, String message) {
+        return new ApiResponse<>(code, message, null);
+    }
+
     public static <T> ApiResponse<T> error(ApiCode code, String message) {
         return new ApiResponse<>(code.getCode(), message, null);
     }
@@ -38,7 +41,6 @@ public class ApiResponse<T> {
     }
 
     @Getter
-    @AllArgsConstructor
     public enum ApiCode {
         SUCCESS(200, "success"),
         ERROR(500, "error");
@@ -46,13 +48,9 @@ public class ApiResponse<T> {
         private final int code;
         private final String message;
 
-        public static ApiCode fromCode(int code) {
-            for (ApiCode value : values()) {
-                if (value.code == code) {
-                    return value;
-                }
-            }
-            throw new IllegalArgumentException("Invalid code: " + code);
+        ApiCode(int code, String message) {
+            this.code = code;
+            this.message = message;
         }
     }
 }

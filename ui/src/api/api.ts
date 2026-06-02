@@ -1,7 +1,6 @@
-import { get, post, patch, del, BASE_URL } from "./http.ts";
+import { get, post, put, patch, del, BASE_URL } from "./http.ts";
 import type { ChatMessageVO, MessageType } from "../types";
 
-// 类型定义
 export interface ChatOptions {
   temperature?: number;
   topP?: number;
@@ -51,32 +50,20 @@ export interface GetAgentsResponse {
   agents: AgentVO[];
 }
 
-/**
- * 获取所有 agents
- */
 export async function getAgents(): Promise<GetAgentsResponse> {
   return get<GetAgentsResponse>("/agents");
 }
 
-/**
- * 创建 agent
- */
 export async function createAgent(
   request: CreateAgentRequest,
 ): Promise<CreateAgentResponse> {
   return post<CreateAgentResponse>("/agents", request);
 }
 
-/**
- * 删除 agent
- */
 export async function deleteAgent(agentId: string): Promise<void> {
   return del<void>(`/agents/${agentId}`);
 }
 
-/**
- * 更新 agent
- */
 export async function updateAgent(
   agentId: string,
   request: UpdateAgentRequest,
@@ -84,9 +71,6 @@ export async function updateAgent(
   return patch<void>(`/agents/${agentId}`, request);
 }
 
-/**
- * 创建聊天会话
- */
 export interface CreateChatSessionRequest {
   agentId: string;
   title?: string;
@@ -102,9 +86,6 @@ export async function createChatSession(
   return post<CreateChatSessionResponse>("/chat-sessions", request);
 }
 
-/**
- * 聊天会话相关类型和接口
- */
 export interface ChatSessionVO {
   id: string;
   agentId: string;
@@ -123,34 +104,22 @@ export interface UpdateChatSessionRequest {
   title?: string;
 }
 
-/**
- * 获取所有聊天会话
- */
 export async function getChatSessions(): Promise<GetChatSessionsResponse> {
   return get<GetChatSessionsResponse>("/chat-sessions");
 }
 
-/**
- * 获取单个聊天会话
- */
 export async function getChatSession(
   chatSessionId: string,
 ): Promise<GetChatSessionResponse> {
   return get<GetChatSessionResponse>(`/chat-sessions/${chatSessionId}`);
 }
 
-/**
- * 根据 agentId 获取聊天会话
- */
 export async function getChatSessionsByAgentId(
   agentId: string,
 ): Promise<GetChatSessionsResponse> {
   return get<GetChatSessionsResponse>(`/chat-sessions/agent/${agentId}`);
 }
 
-/**
- * 更新聊天会话
- */
 export async function updateChatSession(
   chatSessionId: string,
   request: UpdateChatSessionRequest,
@@ -158,16 +127,10 @@ export async function updateChatSession(
   return patch<void>(`/chat-sessions/${chatSessionId}`, request);
 }
 
-/**
- * 删除聊天会话
- */
 export async function deleteChatSession(chatSessionId: string): Promise<void> {
   return del<void>(`/chat-sessions/${chatSessionId}`);
 }
 
-/**
- * 聊天消息相关类型和接口
- */
 export interface MetaData {
   [key: string]: unknown;
 }
@@ -193,27 +156,18 @@ export interface UpdateChatMessageRequest {
   metadata?: MetaData;
 }
 
-/**
- * 根据 sessionId 获取聊天消息
- */
 export async function getChatMessagesBySessionId(
   sessionId: string,
 ): Promise<GetChatMessagesResponse> {
   return get<GetChatMessagesResponse>(`/chat-messages/session/${sessionId}`);
 }
 
-/**
- * 创建聊天消息
- */
 export async function createChatMessage(
   request: CreateChatMessageRequest,
 ): Promise<CreateChatMessageResponse> {
   return post<CreateChatMessageResponse>("/chat-messages", request);
 }
 
-/**
- * 更新聊天消息
- */
 export async function updateChatMessage(
   chatMessageId: string,
   request: UpdateChatMessageRequest,
@@ -221,16 +175,10 @@ export async function updateChatMessage(
   return patch<void>(`/chat-messages/${chatMessageId}`, request);
 }
 
-/**
- * 删除聊天消息
- */
 export async function deleteChatMessage(chatMessageId: string): Promise<void> {
   return del<void>(`/chat-messages/${chatMessageId}`);
 }
 
-/**
- * 知识库相关类型和接口
- */
 export interface KnowledgeBaseVO {
   id: string;
   name: string;
@@ -255,34 +203,22 @@ export interface CreateKnowledgeBaseResponse {
   knowledgeBaseId: string;
 }
 
-/**
- * 获取所有知识库
- */
 export async function getKnowledgeBases(): Promise<GetKnowledgeBasesResponse> {
   return get<GetKnowledgeBasesResponse>("/knowledge-bases");
 }
 
-/**
- * 创建知识库
- */
 export async function createKnowledgeBase(
   request: CreateKnowledgeBaseRequest,
 ): Promise<CreateKnowledgeBaseResponse> {
   return post<CreateKnowledgeBaseResponse>("/knowledge-bases", request);
 }
 
-/**
- * 删除知识库
- */
 export async function deleteKnowledgeBase(
   knowledgeBaseId: string,
 ): Promise<void> {
   return del<void>(`/knowledge-bases/${knowledgeBaseId}`);
 }
 
-/**
- * 更新知识库
- */
 export async function updateKnowledgeBase(
   knowledgeBaseId: string,
   request: UpdateKnowledgeBaseRequest,
@@ -290,9 +226,6 @@ export async function updateKnowledgeBase(
   return patch<void>(`/knowledge-bases/${knowledgeBaseId}`, request);
 }
 
-/**
- * 文档相关类型和接口
- */
 export interface DocumentVO {
   id: string;
   kbId: string;
@@ -309,18 +242,12 @@ export interface CreateDocumentResponse {
   documentId: string;
 }
 
-/**
- * 根据知识库 ID 获取文档列表
- */
 export async function getDocumentsByKbId(
   kbId: string,
 ): Promise<GetDocumentsResponse> {
   return get<GetDocumentsResponse>(`/documents/kb/${kbId}`);
 }
 
-/**
- * 上传文档
- */
 export async function uploadDocument(
   kbId: string,
   file: File,
@@ -346,16 +273,158 @@ export async function uploadDocument(
   return apiResponse.data;
 }
 
-/**
- * 删除文档
- */
 export async function deleteDocument(documentId: string): Promise<void> {
   return del<void>(`/documents/${documentId}`);
 }
 
-/**
- * 工具相关类型和接口
- */
+export interface UploadMeetingAudioResponse {
+  taskId: string;
+  title: string;
+  audioFileName: string;
+  audioFormat: string;
+  audioSize: number;
+  status: string;
+  createdAt: string;
+}
+
+export interface TriggerMeetingSummaryResponse {
+  taskId: string;
+  status: string;
+  jobId: string;
+  triggeredAt: string;
+}
+
+export interface MeetingTaskHistoryItem {
+  taskId: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  hasGeneratedSummary: boolean;
+}
+
+export interface GetMeetingTaskHistoryResponse {
+  page: number;
+  size: number;
+  total: number;
+  records: MeetingTaskHistoryItem[];
+}
+
+export interface EmailRecordItem {
+  id: string;
+  recipients: string;
+  cc?: string;
+  subject: string;
+  sendStatus: string;
+  errorMessage?: string;
+  sentAt?: string;
+  createdAt: string;
+}
+
+export interface MeetingTaskDetailResponse {
+  taskId: string;
+  title: string;
+  status: string;
+  audioFilePath: string;
+  audioFormat: string;
+  audioSize: number;
+  transcriptText?: string;
+  generatedSummary?: string;
+  editedSummary?: string;
+  failReason?: string;
+  createdAt: string;
+  updatedAt: string;
+  emailRecords: EmailRecordItem[];
+}
+
+export interface UpdateMeetingSummaryResponse {
+  taskId: string;
+  status: string;
+  updatedAt: string;
+}
+
+export interface SendMeetingEmailRequest {
+  recipients: string[];
+  cc?: string[];
+  subject: string;
+  content?: string;
+}
+
+export interface SendMeetingEmailResponse {
+  emailRecordId: string;
+  taskId: string;
+  sendStatus: string;
+  sentAt?: string;
+}
+
+export async function uploadMeetingAudio(
+  title: string,
+  file: File,
+): Promise<UploadMeetingAudioResponse> {
+  const formData = new FormData();
+  formData.append("title", title);
+  formData.append("audioFile", file);
+
+  const response = await fetch(`${BASE_URL}/meeting-tasks`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const apiResponse = await response.json();
+  if (apiResponse.code !== 200) {
+    throw new Error(apiResponse.message || "上传失败");
+  }
+
+  return apiResponse.data;
+}
+
+export async function triggerMeetingSummary(
+  taskId: string,
+  language = "zh-CN",
+): Promise<TriggerMeetingSummaryResponse> {
+  return post<TriggerMeetingSummaryResponse>(
+    `/meeting-tasks/${taskId}/generate-summary`,
+    { language },
+  );
+}
+
+export async function getMeetingTaskHistory(params?: {
+  page?: number;
+  size?: number;
+  status?: string;
+  keyword?: string;
+}): Promise<GetMeetingTaskHistoryResponse> {
+  return get<GetMeetingTaskHistoryResponse>("/meeting-tasks", params);
+}
+
+export async function getMeetingTaskDetail(
+  taskId: string,
+): Promise<MeetingTaskDetailResponse> {
+  return get<MeetingTaskDetailResponse>(`/meeting-tasks/${taskId}`);
+}
+
+export async function updateMeetingSummary(
+  taskId: string,
+  payload: { title: string; content: string },
+): Promise<UpdateMeetingSummaryResponse> {
+  return put<UpdateMeetingSummaryResponse>(`/meeting-tasks/${taskId}/summary`, payload);
+}
+
+export async function sendMeetingSummaryEmail(
+  taskId: string,
+  payload: SendMeetingEmailRequest,
+): Promise<SendMeetingEmailResponse> {
+  return post<SendMeetingEmailResponse>(`/meeting-tasks/${taskId}/emails`, payload);
+}
+
+export async function deleteMeetingTask(taskId: string): Promise<void> {
+  return del<void>(`/meeting-tasks/${taskId}`);
+}
+
 export type ToolType = "FIXED" | "OPTIONAL";
 
 export interface ToolVO {
@@ -368,9 +437,6 @@ export interface GetOptionalToolsResponse {
   tools: ToolVO[];
 }
 
-/**
- * 获取可选工具列表
- */
 export async function getOptionalTools(): Promise<GetOptionalToolsResponse> {
   const tools = await get<ToolVO[]>("/tools");
   return { tools };

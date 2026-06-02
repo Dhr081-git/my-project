@@ -9,6 +9,16 @@ public class BizException extends RuntimeException {
 
     public BizException(String message) {
         super(message);
-        this.code = 400;
+        this.code = ErrorCode.BAD_REQUEST.getCode();
+    }
+
+    public BizException(ErrorCode errorCode) {
+        super(errorCode.getDefaultMessage());
+        this.code = errorCode.getCode();
+    }
+
+    public BizException(ErrorCode errorCode, String message) {
+        super(message);
+        this.code = errorCode.getCode();
     }
 }
